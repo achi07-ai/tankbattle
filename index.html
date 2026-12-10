@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ブロックでバトル！AI戦車プログラミング対戦</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="./style.css">
+  <!-- Google Blockly (完全オフライン対応・ローカル同梱版 v10.4.3) -->
+  <script src="./vendor/blockly/blockly_compressed.js"></script>
+  <script src="./vendor/blockly/blocks_compressed.js"></script>
+  <script src="./vendor/blockly/javascript_compressed.js"></script>
+  <script src="./vendor/blockly/msg/ja.js"></script>
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-title">
+      <span class="header-icon">🛡️</span>
+      <h1>ブロックでバトル！AI戦車プログラミング対戦</h1>
+      <span class="badge">小学生向けプログラミング学習</span>
+    </div>
+    <div class="header-controls">
+      <button id="btn-help" class="btn btn-outline" title="あそびかたを見る">❓ あそびかた・ヒント</button>
+      <button id="btn-layout-toggle" class="btn btn-outline" title="表示モード切替">📐 2分割 / タブ切替</button>
+    </div>
+  </header>
+
+  <!-- メインコンテナ（上部：バトルアリーナ、下部：プログラミングエリア または 左右分割） -->
+  <main class="main-layout">
+    <!-- バトルアリーナ（ゲーム画面エリア） -->
+    <section class="arena-section">
+      <div class="arena-card">
+        <!-- スコア＆ステータスバー -->
+        <div class="status-bar">
+          <div class="player-status p1-status">
+            <div class="tank-badge blue-badge">🟦 プレイヤー1（青戦車）</div>
+            <div class="stat-row">
+              <span id="p1-wins" class="win-counter">🏆 0勝</span>
+              <span id="p1-cooldown" class="ammo-status ready">🟢 発射OK</span>
+            </div>
+            <div id="p1-action-log" class="action-indicator">待機中...</div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="player-status p2-status">
+            <div class="tank-badge red-badge">🟥 プレイヤー2（赤戦車）</div>
+            <div class="stat-row">
+              <span id="p2-wins" class="win-counter">🏆 0勝</span>
+              <span id="p2-cooldown" class="ammo-status ready">🟢 発射OK</span>
+            </div>
+            <div id="p2-action-log" class="action-indicator">待機中...</div>
+          </div>
+        </div>
+
+        <!-- キャンバスラッパー -->
+        <div class="canvas-wrapper">
+          <canvas id="battle-canvas" width="680" height="440"></canvas>
+
+          <!-- 勝敗ポップアップオーバーレイ -->
+          <div id="result-overlay" class="result-overlay hidden" role="dialog" aria-labelledby="result-title">
+            <div class="result-modal">
+              <div id="result-icon" class="result-icon">🎉</div>
+              <h2 id="result-title" class="result-title">プレイヤー1（青戦車）の勝利！</h2>
+              <p id="result-detail" class="result-detail">見事な一撃で相手を撃破しました！</p>
+              <div class="result-actions">
+                <button id="btn-rematch" class="btn btn-primary btn-lg">🔄 もういちど戦う</button>
+                <button id="btn-close-result" class="btn btn-secondary">✏️ ブロックを直す</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ゲームコントロールバー -->
+        <div class="control-bar">
+          <div class="control-group main-buttons">
+            <button id="btn-start" class="btn btn-start">▶️ 対戦スタート！</button>
+            <button id="btn-pause" class="btn btn-pause" disabled>⏸️ 一時停止</button>
+            <button id="btn-reset" class="btn btn-reset">🔄 リセット</button>
+          </div>
+
+          <div class="control-group sub-controls">
+            <div class="speed-group" role="group" aria-label="ゲーム速度">
+              <span class="control-label">⚡ 速度:</span>
+              <button id="btn-speed-1x" class="btn btn-chip active">1x</button>
+              <button id="btn-speed-2x" class="btn btn-chip">2x</button>
+            </div>
+
+            <div class="map-group">
+              <span class="control-label">🗺️ マップ:</span>
+              <select id="select-map" class="map-select">
+                <option value="standard">スタンダード（バランス）</option>
+                <option value="pillars">4本の柱（かくれんぼ）</option>
+                <option value="maze">迷路バトル（複雑）</option>
+                <option value="random">ランダム生成</option>
+              </select>
+            </div>
+
+            <label class="toggle-sight">
+              <input type="checkbox" id="chk-show-sight" checked>
+              <span>👁️ 視界センサー表示</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- プログラミングエリア（Blocklyワークスペース） -->
+    <section class="editor-section">
+      <!-- エディタ上部ツールバー（タブ切り替え＆プリセット読み込み＆保存） -->
+      <div class="editor-toolbar">
+        <div class="editor-tabs" id="editor-tabs">
+          <button class="tab-btn active-blue" data-player="1" id="tab-p1">
+            🟦 プレイヤー1（青戦車）のAI
+          </button>
+          <button class="tab-btn" data-player="2" id="tab-p2">
+            🟥 プレイヤー2（赤戦車）のAI
+          </button>
+        </div>
+
+        <div class="editor-actions">
+          <button id="btn-export-both" class="btn btn-sm btn-export-all" title="プレイヤー1と2の両方のプログラムを1つのファイルに保存します">📦 両方まとめてファイル保存</button>
+          <button id="btn-import-both" class="btn btn-sm btn-import-all" title="保存したファイルを読み込みます">📂 ファイル読込</button>
+          <input type="file" id="file-input-both" accept=".json,.xml,.tank" style="display: none">
+          <span id="save-indicator" class="save-badge">💾 自動保存オン</span>
+        </div>
+      </div>
+
+      <!-- 2つのワークスペースコンテナ（タブモードまたは2分割モードで表示） -->
+      <div id="workspaces-wrapper" class="workspaces-wrapper split-mode">
+        <!-- プレイヤー1 ワークスペース -->
+        <div class="workspace-panel p1-panel active" id="panel-p1">
+          <div class="panel-header p1-header">
+            <div class="panel-title">🟦 プレイヤー1（青戦車）のプログラム</div>
+            <div class="panel-tools">
+              <select id="preset-p1" class="preset-select" title="サンプルAIを読み込む">
+                <option value="">💡 サンプルAIを選ぶ...</option>
+                <option value="scout" selected>🔍 パトロール＆狙撃型（おすすめ初期）</option>
+                <option value="turret">🎯 回転サーチ砲台型</option>
+                <option value="hunter">🚀 追跡ハンター型（距離＆角度活用）</option>
+                <option value="clear">🗑️ ブロックを空にする</option>
+              </select>
+              <button id="btn-save-p1" class="btn btn-sm btn-save" title="プレイヤー1のプログラムをファイルに保存します">📥 ファイル保存</button>
+              <button id="btn-load-p1" class="btn btn-sm btn-load" title="ファイルからプレイヤー1に読み込みます">📂 ファイル読込</button>
+              <input type="file" id="file-input-p1" accept=".json,.xml,.tank" style="display: none">
+            </div>
+          </div>
+          <div id="blockly-p1" class="blockly-container"></div>
+        </div>
+
+        <!-- プレイヤー2 ワークスペース -->
+        <div class="workspace-panel p2-panel active" id="panel-p2">
+          <div class="panel-header p2-header">
+            <div class="panel-title">🟥 プレイヤー2（赤戦車）のプログラム</div>
+            <div class="panel-tools">
+              <select id="preset-p2" class="preset-select" title="サンプルAIを読み込む">
+                <option value="">💡 サンプルAIを選ぶ...</option>
+                <option value="scout">🔍 パトロール＆狙撃型</option>
+                <option value="turret" selected>🎯 回転サーチ砲台型（おすすめ初期）</option>
+                <option value="hunter">🚀 追跡ハンター型（距離＆角度活用）</option>
+                <option value="clear">🗑️ ブロックを空にする</option>
+              </select>
+              <button id="btn-save-p2" class="btn btn-sm btn-save" title="プレイヤー2のプログラムをファイルに保存します">📥 ファイル保存</button>
+              <button id="btn-load-p2" class="btn btn-sm btn-load" title="ファイルからプレイヤー2に読み込みます">📂 ファイル読込</button>
+              <input type="file" id="file-input-p2" accept=".json,.xml,.tank" style="display: none">
+            </div>
+          </div>
+          <div id="blockly-p2" class="blockly-container"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 遊び方・ヒントモーダル（ネイティブ dialog 要素） -->
+  <dialog id="help-dialog" class="help-dialog">
+    <div class="dialog-content">
+      <div class="dialog-header">
+        <h2>🎓 あそびかた＆プログラミングのコツ</h2>
+        <button id="btn-close-help" class="btn-icon" aria-label="閉じる">✖</button>
+      </div>
+      <div class="dialog-body">
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1️⃣ ゲームのルール</h3>
+            <ul>
+              <li>青戦車と赤戦車がブロックで組んだAI（自動プログラム）で戦います。</li>
+              <li><strong>一撃必殺ルール</strong>：相手の戦車に弾が1発でも当たれば勝ち！</li>
+              <li><strong>弾の制限</strong>：画面に出せる弾は同時に2発まで、発射後は<strong>1秒間のクールダウン（準備時間）</strong>が必要です。</li>
+              <li><strong>視界センサー</strong>：戦車の前方（扇形のエリア）に敵がいて、間に壁（ブロック）がないときだけ「敵を発見」できます！</li>
+            </ul>
+          </div>
+          <div class="guide-card">
+            <h3>2️⃣ ブロックのつかいかた</h3>
+            <ul>
+              <li><span class="block-tag tag-event">イベント</span> <strong>「ずっと繰り返す」</strong>の中に基本の動きを入れよう。<strong>「敵を見つけたとき」「壁にぶつかったとき」</strong>を置くと、その瞬間だけ優先して動くよ！</li>
+              <li><span class="block-tag tag-action">うごき</span> <strong>「前へ進む」「回転する」「弾を発射する」</strong>で戦車を動かそう。</li>
+              <li><span class="block-tag tag-sensor">センサー</span> <strong>「正面に敵が見えているか？」「敵とのきょり」「敵のいる方向（角度）」</strong>を使って賢い作戦を作ろう！</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="btn-ok-help" class="btn btn-primary">わかった！やってみる</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Blockly ツールボックス定義 (XML) -->
+  <xml id="toolbox" style="display: none">
+    <category name="🌟 イベント・ループ" colour="#E67E22">
+      <block type="tank_forever"></block>
+      <block type="tank_on_enemy_spotted"></block>
+      <block type="tank_on_wall_hit"></block>
+    </category>
+    <category name="🚜 アクション（動作）" colour="#3498DB">
+      <block type="tank_fire"></block>
+      <block type="tank_move_forward"></block>
+      <block type="tank_move_backward"></block>
+      <block type="tank_turn_right">
+        <field name="ANGLE">45</field>
+      </block>
+      <block type="tank_turn_left">
+        <field name="ANGLE">45</field>
+      </block>
+    </category>
+    <category name="📡 センサー・判定" colour="#2ECC71">
+      <block type="tank_can_see_enemy"></block>
+      <block type="tank_is_wall_ahead"></block>
+      <block type="tank_can_fire"></block>
+      <block type="tank_enemy_angle"></block>
+      <block type="tank_enemy_distance"></block>
+    </category>
+    <category name="🧠 もし〜なら・比較" colour="#9B59B6">
+      <block type="tank_if"></block>
+      <block type="tank_if_else"></block>
+      <block type="tank_compare">
+        <value name="B">
+          <shadow type="tank_number">
+            <field name="NUM">0</field>
+          </shadow>
+        </value>
+      </block>
+      <block type="tank_logic_op"></block>
+      <block type="tank_logic_not"></block>
+      <block type="tank_number">
+        <field name="NUM">150</field>
+      </block>
+    </category>
+  </xml>
+
+  <script src="./blocks.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>
