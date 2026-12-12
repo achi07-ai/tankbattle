@@ -59,6 +59,20 @@
     }
   };
 
+  // 相手が弾を撃ったとき
+  Blockly.Blocks['tank_on_enemy_fired'] = {
+    init: function () {
+      this.appendDummyInput()
+        .appendField('🚨 相手が弾を撃ったとき');
+      this.appendStatementInput('DO')
+        .setCheck(null)
+        .appendField('やること');
+      this.setColour('#E67E22');
+      this.setTooltip('相手戦車が弾を発射した瞬間に優先して実行されます（弾をよける動きなどに使えます）。');
+      this.setHelpUrl('');
+    }
+  };
+
   // ---------------------------------------------------------------------------
   // ② アクション（動作）ブロック
   // ---------------------------------------------------------------------------
@@ -323,6 +337,11 @@
   jsGen.forBlock['tank_on_wall_hit'] = function (block, generator) {
     const branch = generator.statementToCode(block, 'DO');
     return `api.onWallHit(function() {\n  api.checkStep();\n${branch}});\n`;
+  };
+
+  jsGen.forBlock['tank_on_enemy_fired'] = function (block, generator) {
+    const branch = generator.statementToCode(block, 'DO');
+    return `api.onEnemyFired(function() {\n  api.checkStep();\n${branch}});\n`;
   };
 
   // アクション

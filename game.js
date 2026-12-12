@@ -368,8 +368,9 @@
       // 弾発射クールダウン管理
       this.lastFireTime = -9999;
 
-      // 壁衝突フラグ
+      // 壁衝突フラグ・相手発射検知フラグ
       this.hitWallFlag = false;
+      this.enemyFiredFlag = false;
 
       // 現在実行中のアクションキュー
       this.actionQueue = [];
@@ -380,7 +381,8 @@
       this.handlers = {
         forever: [],
         onEnemySpotted: [],
-        onWallHit: []
+        onWallHit: [],
+        onEnemyFired: []
       };
     }
 
@@ -389,7 +391,8 @@
       this.handlers = {
         forever: [],
         onEnemySpotted: [],
-        onWallHit: []
+        onWallHit: [],
+        onEnemyFired: []
       };
 
       let stepCount = 0;
@@ -410,6 +413,9 @@
         },
         onWallHit: (fn) => {
           self.handlers.onWallHit.push(fn);
+        },
+        onEnemyFired: (fn) => {
+          self.handlers.onEnemyFired.push(fn);
         },
         // アクション命令
         moveForward: () => {
@@ -494,7 +500,20 @@
           }
           this.hitWallFlag = false;
 
-          // 3. アクションキューが空のとき、「ずっと繰り返す（メインループ）」から次の行動を決定
+          // 3. 「相手が弾を撃ったとき」イベント（相手の発射直後に現在の行動をキャンセルして優先実行）
+          if (this.enemyFiredFlag && this.handlers.onEnemyFired.length > 0) {
+            this.enemyFiredFlag = false;
+            this.currentAction = null;
+            this.actionQueue = [];
+            this.lastActionLabel = '🚨 相手の弾を検知！';
+            for (const fn of this.handlers.onEnemyFired) {
+              fn();
+            }
+            return;
+          }
+          this.enemyFiredFlag = false;
+
+          // 4. アクションキューが空のとき、「ずっと繰り返す（メインループ）」から次の行動を決定
           if (!this.currentAction && this.actionQueue.length === 0) {
             for (const fn of this.handlers.forever) {
               fn();
@@ -584,6 +603,12 @@
         vy: Math.sin(rad) * BULLET_SPEED,
         color: this.colorMain
       });
+
+      // 相手戦車に「相手が弾を撃ったとき」イベントを通知
+      const enemy = this.getEnemy();
+      if (enemy && enemy.alive) {
+        enemy.enemyFiredFlag = true;
+      }
 
       this.lastActionLabel = '🔥 弾を発射！';
 
