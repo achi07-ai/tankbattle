@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>あそびかたガイド｜ブロックでバトル！AI戦車プログラミング対戦</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+  <link rel="stylesheet" href="./guide.css">
+</head>
+<body>
+  <!-- 上部ナビゲーション -->
+  <nav class="top-nav" aria-label="ページ内メニュー">
+    <div class="nav-inner">
+      <a href="#top" class="nav-brand">
+        <span>🛡️</span>
+        <span>AI<ruby>戦車<rt>せんしゃ</rt></ruby>バトル ガイド</span>
+      </a>
+      <div class="nav-links">
+        <a href="#rules">ルール</a>
+        <a href="#blocks">ブロックずかん</a>
+        <a href="#steps">あそびかた</a>
+        <a href="#recipes">つよくなるコツ</a>
+        <a href="#faq">Q&amp;A</a>
+        <a href="./index.html" class="nav-play-btn">🎮 ゲームであそぶ！</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ヒーローセクション -->
+  <header id="top" class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-badge">🎓 <ruby>小学生<rt>しょうがくせい</rt></ruby>のためのプログラミング<ruby>入門<rt>にゅうもん</rt></ruby></span>
+        <h1>
+          ブロックをつなげて、<br>
+          さいきょうの「AI<ruby>戦車<rt>せんしゃ</rt></ruby>」をつくろう！
+        </h1>
+        <p class="hero-lead">
+          このゲームでは、キーボードで<ruby>戦車<rt>せんしゃ</rt></ruby>をうごかすのではなく、
+          カラフルなブロックで<strong>「<ruby>作戦<rt>さくせん</rt></ruby>（プログラム）」</strong>をくみ立てて、
+          青<ruby>戦車<rt>せんしゃ</rt></ruby>と赤<ruby>戦車<rt>せんしゃ</rt></ruby>をたたかわせます！
+        </p>
+        <div class="hero-buttons">
+          <a href="./index.html" class="btn-hero-play">🚀 さっそくゲームであそぶ！</a>
+          <a href="#rules" class="btn-hero-sub">👇 まずはルールを見る</a>
+        </div>
+      </div>
+
+      <!-- アニメーション付きSVGイラスト -->
+      <div class="hero-visual" aria-label="青戦車と赤戦車のバトルイラスト">
+        <svg class="hero-svg" viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg">
+          <!-- 背景グリッド -->
+          <rect width="380" height="240" fill="#0f172a" />
+          <g stroke="rgba(148,163,184,0.16)" stroke-width="1">
+            <line x1="40" y1="0" x2="40" y2="240" /><line x1="80" y1="0" x2="80" y2="240" />
+            <line x1="120" y1="0" x2="120" y2="240" /><line x1="160" y1="0" x2="160" y2="240" />
+            <line x1="200" y1="0" x2="200" y2="240" /><line x1="240" y1="0" x2="240" y2="240" />
+            <line x1="280" y1="0" x2="280" y2="240" /><line x1="320" y1="0" x2="320" y2="240" />
+            <line x1="0" y1="40" x2="380" y2="40" /><line x1="0" y1="80" x2="380" y2="80" />
+            <line x1="0" y1="120" x2="380" y2="120" /><line x1="0" y1="160" x2="380" y2="160" />
+            <line x1="0" y1="200" x2="380" y2="200" />
+          </g>
+          <!-- 外枠の壁 -->
+          <rect x="0" y="0" width="380" height="10" fill="#334155" />
+          <rect x="0" y="230" width="380" height="10" fill="#334155" />
+          <rect x="0" y="0" width="10" height="240" fill="#334155" />
+          <rect x="370" y="0" width="10" height="240" fill="#334155" />
+          <!-- 障害物ブロック -->
+          <rect x="172" y="148" width="36" height="58" rx="6" fill="#64748b" stroke="#94a3b8" stroke-width="2" />
+          <rect x="172" y="28" width="36" height="44" rx="6" fill="#64748b" stroke="#94a3b8" stroke-width="2" />
+          <!-- 青戦車の視界センサー（黄色ハイライト） -->
+          <path d="M 78 112 L 295 45 A 225 225 0 0 1 295 179 Z" fill="rgba(250,204,21,0.18)" stroke="rgba(250,204,21,0.65)" stroke-width="1.5" />
+          <!-- 飛ぶ弾 -->
+          <g class="bullet-anim">
+            <circle cx="122" cy="112" r="9" fill="rgba(250,204,21,0.35)" />
+            <circle cx="122" cy="112" r="5" fill="#facc15" stroke="#ffffff" stroke-width="1.5" />
+          </g>
+          <!-- 青戦車 (P1) -->
+          <g transform="translate(78, 112)">
+            <rect x="-22" y="-22" width="44" height="9" rx="3" fill="#1e293b" />
+            <rect x="-22" y="13" width="44" height="9" rx="3" fill="#1e293b" />
+            <rect x="-18" y="-15" width="36" height="30" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5" />
+            <rect x="5" y="-4.5" width="26" height="9" rx="2" fill="#1e3a8a" />
+            <circle cx="0" cy="0" r="11" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2.5" />
+            <text x="0" y="-28" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">P1 青</text>
+          </g>
+          <!-- 赤戦車 (P2) -->
+          <g transform="translate(302, 112) rotate(180)">
+            <rect x="-22" y="-22" width="44" height="9" rx="3" fill="#1e293b" />
+            <rect x="-22" y="13" width="44" height="9" rx="3" fill="#1e293b" />
+            <rect x="-18" y="-15" width="36" height="30" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" />
+            <rect x="5" y="-4.5" width="26" height="9" rx="2" fill="#7f1d1d" />
+            <circle cx="0" cy="0" r="11" fill="#f87171" stroke="#7f1d1d" stroke-width="2.5" />
+          </g>
+          <text x="302" y="84" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="900">P2 赤</text>
+          <!-- キャプション -->
+          <rect x="92" y="198" width="196" height="24" rx="12" fill="rgba(15,23,42,0.85)" stroke="#facc15" stroke-width="1.5" />
+          <text x="190" y="214" text-anchor="middle" fill="#fef08a" font-size="11.5" font-weight="800">👀 敵をはっけん！ 🔥 発射！</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- セクション1：どんなゲーム？（3つのルール＋視界センサー実験室） -->
+    <section id="rules" class="section">
+      <div class="section-header">
+        <span class="section-tag">STEP 1</span>
+        <h2>どんなゲーム？ 3つの<ruby>基本<rt>きほん</rt></ruby>ルール</h2>
+        <p>むずかしい<ruby>言葉<rt>ことば</rt></ruby>はいらないよ！まずはこの3つだけおぼえよう。</p>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-card accent-blue">
+          <div class="rule-icon">🤖</div>
+          <h3>① じぶんで<ruby>考<rt>かんが</rt></ruby>えるAI<ruby>戦車<rt>せんしゃ</rt></ruby></h3>
+          <p>
+            バトルがはじまったら、手ははなしてOK！<br>
+            きみがブロックでくんだ<strong><ruby>作戦<rt>さくせん</rt></ruby>どおりに<ruby>戦車<rt>せんしゃ</rt></ruby>がじぶんでうごいて</strong>たたかうよ。
+          </p>
+        </article>
+
+        <article class="rule-card accent-red">
+          <div class="rule-icon">💥</div>
+          <h3>② 1<ruby>発<rt>ぱつ</rt></ruby>あたれば<ruby>勝<rt>か</rt></ruby>ち！</h3>
+          <p>
+            <ruby>相手<rt>あいて</rt></ruby>に<ruby>弾<rt>たま</rt></ruby>が<strong>1<ruby>発<rt>ぱつ</rt></ruby>でもあたればその<ruby>場<rt>ば</rt></ruby>で<ruby>勝利<rt>しょうり</rt></ruby>！</strong><br>
+            ただし、出せる<ruby>弾<rt>たま</rt></ruby>は2<ruby>発<rt>ぱつ</rt></ruby>まで。1<ruby>回<rt>かい</rt></ruby>うつと<strong>1<ruby>秒<rt>びょう</rt></ruby>のチャージ<ruby>時間<rt>じかん</rt></ruby></strong>がかかるよ。
+          </p>
+        </article>
+
+        <article class="rule-card accent-green">
+          <div class="rule-icon">👁️</div>
+          <h3>③ <ruby>視界<rt>しかい</rt></ruby>センサーでさがせ</h3>
+          <p>
+            <ruby>戦車<rt>せんしゃ</rt></ruby>のまえには<ruby>扇形<rt>おうぎがた</rt></ruby>の<strong>「<ruby>視界<rt>しかい</rt></ruby>」</strong>があるよ。<br>
+            <ruby>壁<rt>かべ</rt></ruby>のかげにかくれているときは見えないから、うまくさがし出そう！
+          </p>
+        </article>
+      </div>
+
+      <!-- インタラクティブ体験①：視界センサー実験室 -->
+      <div class="lab-box">
+        <div class="lab-title-row">
+          <div class="lab-title">🔬 さわってみよう！「<ruby>視界<rt>しかい</rt></ruby>センサー」じっけん<ruby>室<rt>しつ</rt></ruby></div>
+          <div id="sight-status" class="lab-status">🔍 まだ敵は見えていないよ</div>
+        </div>
+
+        <div class="lab-grid">
+          <canvas id="sight-canvas" class="demo-canvas" width="460" height="270"></canvas>
+
+          <div class="lab-controls">
+            <div class="control-card">
+              <label for="tank-angle-slider">🔄 青<ruby>戦車<rt>せんしゃ</rt></ruby>のむきをかえよう：<span id="angle-val">0</span>°</label>
+              <input type="range" id="tank-angle-slider" class="range-slider" min="-90" max="90" value="-30">
+            </div>
+
+            <div class="control-card">
+              <label>🟥 赤<ruby>戦車<rt>せんしゃ</rt></ruby>のばしょをえらぼう：</label>
+              <div class="btn-group">
+                <button type="button" class="demo-btn active" data-enemy-pos="open">☀️ ひろばにいる</button>
+                <button type="button" class="demo-btn" data-enemy-pos="behind">🧱 <ruby>壁<rt>かべ</rt></ruby>のうしろ</button>
+                <button type="button" class="demo-btn" data-enemy-pos="top">⬆️ 上のほう</button>
+              </div>
+            </div>
+
+            <p class="lab-note">
+              💡 <strong>ポイント</strong>：青<ruby>戦車<rt>せんしゃ</rt></ruby>の<ruby>視界<rt>しかい</rt></ruby>が<strong><ruby>黄色<rt>きいろ</rt></ruby>く<ruby>光<rt>ひか</rt></ruby>ったとき</strong>だけ、「👀 <ruby>敵<rt>てき</rt></ruby>を見つけたとき」がうごくよ！<ruby>壁<rt>かべ</rt></ruby>のうしろにいるときは見つからないことをたしかめてね。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション2：ブロックのずかん -->
+    <section id="blocks" class="section">
+      <div class="section-header">
+        <span class="section-tag">STEP 2</span>
+        <h2>4つの<ruby>色<rt>いろ</rt></ruby>の「ブロックずかん」</h2>
+        <p>ブロックは<ruby>役割<rt>やくわり</rt></ruby>ごとに4つの<ruby>色<rt>いろ</rt></ruby>にわかれているよ。ボタンをおして見てみよう！</p>
+      </div>
+
+      <div class="catalog-tabs" role="tablist">
+        <button type="button" class="cat-tab active" data-cat="event" role="tab">🌟 イベント・ループ</button>
+        <button type="button" class="cat-tab" data-cat="action" role="tab">🚜 アクション（うごき）</button>
+        <button type="button" class="cat-tab" data-cat="sensor" role="tab">📡 センサー・はんてい</button>
+        <button type="button" class="cat-tab" data-cat="logic" role="tab">🧠 もし〜なら・くらべる</button>
+      </div>
+
+      <!-- イベント -->
+      <div class="catalog-panel active" id="panel-event">
+        <div class="block-card">
+          <div class="mock-block mock-event">🔄 ずっと繰り返す（メインループ）</div>
+          <p class="block-desc">バトルのあいだ、ずっとくり<ruby>返<rt>かえ</rt></ruby>す<ruby>基本<rt>きほん</rt></ruby>のうごきを入れるよ。まずはこの中にブロックをつなげよう！</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-event">👀 敵を見つけたとき</div>
+          <p class="block-desc"><ruby>視界<rt>しかい</rt></ruby>に<ruby>敵<rt>てき</rt></ruby>が入ったしゅんかん、いちばんさいしょにうごくよ！「🔥 弾を発射する」を入れるのがおすすめ！</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-event">💥 壁にぶつかったとき</div>
+          <p class="block-desc"><ruby>壁<rt>かべ</rt></ruby>やブロックにぶつかったときにうごくよ。「後ろへ下がる」「回転する」を入れてぬけ出そう！</p>
+        </div>
+        <div class="block-card">
+          <div>
+            <span class="mock-block mock-event">🚨 相手が弾を撃ったとき</span>
+            <span class="new-pill">NEW!</span>
+          </div>
+          <p class="block-desc"><ruby>相手<rt>あいて</rt></ruby>が<ruby>弾<rt>たま</rt></ruby>をうったしゅんかんに割りこんでうごくよ！よこに<ruby>回転<rt>かいてん</rt></ruby>して<ruby>進<rt>すす</rt></ruby>めば、<ruby>弾<rt>たま</rt></ruby>をよけられるかも！？</p>
+        </div>
+      </div>
+
+      <!-- アクション -->
+      <div class="catalog-panel" id="panel-action">
+        <div class="block-card">
+          <div class="mock-block mock-action">⬆️ 前へ進む / ⬇️ 後ろへ下がる</div>
+          <p class="block-desc"><ruby>戦車<rt>せんしゃ</rt></ruby>がむいている<ruby>方向<rt>ほうこう</rt></ruby>へすすんだり、うしろへバックしたりするよ。</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-action">↪️ 右へ [45] 度回転する / ↩️ 左へ [45] 度回転する</div>
+          <p class="block-desc">30<ruby>度<rt>ど</rt></ruby>・45<ruby>度<rt>ど</rt></ruby>・90<ruby>度<rt>ど</rt></ruby>からえらんで、むきをかえられるよ。こまかくねらうなら30<ruby>度<rt>ど</rt></ruby>、大きくまがるなら90<ruby>度<rt>ど</rt></ruby>！</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-action">🔥 弾を発射する</div>
+          <p class="block-desc"><ruby>正面<rt>しょうめん</rt></ruby>にむかって<ruby>弾<rt>たま</rt></ruby>をうつよ！チャージ中（1<ruby>秒<rt>びょう</rt></ruby>）はうてないから、むだうちしないのがコツ。</p>
+        </div>
+      </div>
+
+      <!-- センサー -->
+      <div class="catalog-panel" id="panel-sensor">
+        <div class="block-card">
+          <div class="mock-block mock-sensor">👁️ 正面に敵が見えているか？</div>
+          <p class="block-desc"><ruby>壁<rt>かべ</rt></ruby>にじゃまされずに<ruby>敵<rt>てき</rt></ruby>が見えているとき「はい（正しい）」になるよ。</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-sensor">🧱 正面に壁があるか？</div>
+          <p class="block-desc">すぐまえに<ruby>壁<rt>かべ</rt></ruby>があるとき「はい」になるよ。ぶつかるまえによける<ruby>作戦<rt>さくせん</rt></ruby>につかおう！</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-sensor">🟢 弾が発射できる状態か？</div>
+          <p class="block-desc">1<ruby>秒<rt>びょう</rt></ruby>チャージがおわって、<ruby>弾<rt>たま</rt></ruby>がうてる<ruby>準備<rt>じゅんび</rt></ruby>OKのときに「はい」になるよ。</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-sensor">🧭 敵のいる方向（角度） / 📏 敵とのきょり</div>
+          <p class="block-desc"><ruby>相手<rt>あいて</rt></ruby>が「右にあるか・左にあるか」を<ruby>角度<rt>かくど</rt></ruby>で、どれくらい<ruby>近<rt>ちか</rt></ruby>いかを<ruby>数字<rt>すうじ</rt></ruby>でおしえてくれるよ！</p>
+        </div>
+      </div>
+
+      <!-- 制御・ロジック -->
+      <div class="catalog-panel" id="panel-logic">
+        <div class="block-card">
+          <div class="mock-block mock-logic">もし [条件] なら 〜 そうでなければ 〜</div>
+          <p class="block-desc">「もし<ruby>壁<rt>かべ</rt></ruby>があるならまがる、そうでなければまえへすすむ」のように、<ruby>状況<rt>じょうきょう</rt></ruby>にあわせてうごきをかえられるよ！</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-logic">[数・角度] ＜ ＝ ＞ [数字]</div>
+          <p class="block-desc">「<ruby>敵<rt>てき</rt></ruby>のいる<ruby>方向<rt>ほうこう</rt></ruby> ＞ 0（右にいる）」や「<ruby>敵<rt>てき</rt></ruby>とのきょり ＜ 150（ちかい）」のように<ruby>数字<rt>すうじ</rt></ruby>をくらべるよ。</p>
+        </div>
+        <div class="block-card">
+          <div class="mock-block mock-logic">かつ / または / ❗ 〜ではない</div>
+          <p class="block-desc">2つの<ruby>条件<rt>じょうけん</rt></ruby>をくみあわせて、もっとかしこいAIにパワーアップできるよ！</p>
+        </div>
+      </div>
+
+      <!-- インタラクティブ体験②：角度と距離センサー体験 -->
+      <div class="angle-box">
+        <div class="lab-title-row">
+          <div class="lab-title">🧭 クリックしてわかる！「<ruby>敵<rt>てき</rt></ruby>のいる<ruby>方向<rt>ほうこう</rt></ruby>（<ruby>角度<rt>かくど</rt></ruby>）」たいけん</div>
+        </div>
+        <div class="angle-grid">
+          <canvas id="angle-canvas" class="demo-canvas" width="420" height="250" style="cursor: pointer;"></canvas>
+          <div>
+            <div class="angle-readout">
+              <div class="meter-card">
+                <div class="meter-label">🧭 敵のいる方向（角度）</div>
+                <div id="meter-angle" class="meter-value">+35°</div>
+              </div>
+              <div class="meter-card">
+                <div class="meter-label">📏 敵とのきょり</div>
+                <div id="meter-dist" class="meter-value">140</div>
+              </div>
+            </div>
+            <div id="angle-hint" class="angle-hint">
+              👉 プラス（＋）のときは右がわにいるよ！右へ回転しよう！
+            </div>
+            <p style="margin-top: 10px; font-size: 0.88rem; color: #475569;">
+              👆 左の<ruby>黒<rt>くろ</rt></ruby>い<ruby>画面<rt>がめん</rt></ruby>の好きなところをクリック（タップ）すると、赤<ruby>戦車<rt>せんしゃ</rt></ruby>がうごいて<ruby>角度<rt>かくど</rt></ruby>ときょりがかわるよ！<br>
+              <strong>まっすぐ前が 0°、右がわは ＋（プラス）、左がわは －（マイナス）</strong>になるよ。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション3：3ステップではじめよう -->
+    <section id="steps" class="section">
+      <div class="section-header">
+        <span class="section-tag">STEP 3</span>
+        <h2>3ステップでかんたんスタート！</h2>
+        <p>さいしょからサンプルのプログラムが入っているから、すぐにあそべるよ。</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>ブロックをくみ立てる</h3>
+          <p>
+            <ruby>青<rt>あお</rt></ruby><ruby>戦車<rt>せんしゃ</rt></ruby>と<ruby>赤<rt>あか</rt></ruby><ruby>戦車<rt>せんしゃ</rt></ruby>それぞれのエリアで、左のメニューからブロックをドラッグしてつなげよう。
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>「▶️ 対戦スタート！」をおす</h3>
+          <p>
+            バトルアリーナで2<ruby>台<rt>だい</rt></ruby>のAI<ruby>戦車<rt>せんしゃ</rt></ruby>がたたかうよ！<ruby>速度<rt>そくど</rt></ruby>を<strong>2x</strong>にしたり、マップをかえたりしてみよう。
+          </p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3><ruby>保存<rt>ほぞん</rt></ruby>して友だちと<ruby>対戦<rt>たいせん</rt></ruby>！</h3>
+          <p>
+            つよいAIができたら<strong>「📥 ファイル保存」</strong>でパソコンにのこせるよ。友だちのファイルを<strong>「📂 ファイル読込」</strong>でよみこんでバトルしよう！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション4：つよくなる！3つのひみつ作戦 -->
+    <section id="recipes" class="section">
+      <div class="section-header">
+        <span class="section-tag">STEP 4</span>
+        <h2>つよくなる！3つのひみつ<ruby>作戦<rt>さくせん</rt></ruby>レシピ</h2>
+        <p>まねしてつくってみよう！そこからじぶんだけの<ruby>改造<rt>かいぞう</rt></ruby>をするのがプログラミングのだいご<ruby>味<rt>み</rt></ruby>だよ。</p>
+      </div>
+
+      <div class="recipes-grid">
+        <!-- レベル1 -->
+        <article class="recipe-card">
+          <div class="recipe-level">⭐ レベル1（しょしんしゃ）</div>
+          <h3>ぐるぐる<ruby>見回<rt>みまわ</rt></ruby>し<ruby>砲台<rt>ほうだい</rt></ruby></h3>
+          <div class="block-stack">
+            <div class="stack-chip c-orange">👀 敵を見つけたとき</div>
+            <div class="stack-indent">
+              <div class="stack-chip c-blue">🔥 弾を発射する</div>
+            </div>
+            <div class="stack-chip c-orange">🔄 ずっと繰り返す</div>
+            <div class="stack-indent">
+              <div class="stack-chip c-blue">↪️ 右へ 30 度回転する</div>
+              <div class="stack-chip c-blue">⬆️ 前へ進む</div>
+            </div>
+          </div>
+          <p class="block-desc">まわりを見回しながらうごいて、<ruby>視界<rt>しかい</rt></ruby>に入ったしゅんかんに<ruby>弾<rt>たま</rt></ruby>をうつ<ruby>基本<rt>きほん</rt></ruby>の<ruby>作戦<rt>さくせん</rt></ruby>だよ！</p>
+        </article>
+
+        <!-- レベル2 -->
+        <article class="recipe-card">
+          <div class="recipe-level">⭐⭐ レベル2（ちゅうきゅう）</div>
+          <h3>ひらり！<ruby>弾<rt>たま</rt></ruby>よけニンジャ</h3>
+          <div class="block-stack">
+            <div class="stack-chip c-orange">🚨 相手が弾を撃ったとき</div>
+            <div class="stack-indent">
+              <div class="stack-chip c-blue">↪️ 右へ 90 度回転する</div>
+              <div class="stack-chip c-blue">⬆️ 前へ進む</div>
+            </div>
+            <div class="stack-chip c-orange">💥 壁にぶつかったとき</div>
+            <div class="stack-indent">
+              <div class="stack-chip c-blue">⬇️ 後ろへ下がる</div>
+              <div class="stack-chip c-blue">↩️ 左へ 90 度回転する</div>
+            </div>
+          </div>
+          <p class="block-desc"><ruby>相手<rt>あいて</rt></ruby>がうったしゅんかんに90<ruby>度<rt>ど</rt></ruby>まがってダッシュ！<ruby>弾<rt>たま</rt></ruby>をよけながら<ruby>反撃<rt>はんげき</rt></ruby>のチャンスをねらおう！</p>
+        </article>
+
+        <!-- レベル3 -->
+        <article class="recipe-card">
+          <div class="recipe-level">⭐⭐⭐ レベル3（マスター）</div>
+          <h3>ど<ruby>真<rt>ま</rt></ruby>ん中スナイパー</h3>
+          <div class="block-stack">
+            <div class="stack-chip c-orange">🔄 ずっと繰り返す</div>
+            <div class="stack-indent">
+              <div class="stack-chip c-purple">もし [🧭 敵の角度 ＞ 15] なら</div>
+              <div class="stack-indent">
+                <div class="stack-chip c-blue">↪️ 右へ 30 度回転する</div>
+              </div>
+              <div class="stack-chip c-purple">そうでなければ もし [🧭 敵の角度 ＜ -15] なら</div>
+              <div class="stack-indent">
+                <div class="stack-chip c-blue">↩️ 左へ 30 度回転する</div>
+              </div>
+              <div class="stack-chip c-purple">そうでなければ</div>
+              <div class="stack-indent">
+                <div class="stack-chip c-blue">🔥 弾を発射する</div>
+              </div>
+            </div>
+          </div>
+          <p class="block-desc"><ruby>角度<rt>かくど</rt></ruby>センサーで<ruby>敵<rt>てき</rt></ruby>をど<ruby>真<rt>ま</rt></ruby>ん中にねらいつづける超つよい<ruby>作戦<rt>さくせん</rt></ruby>！むだうちがへるよ！</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- セクション5：よくあるしつもん (Q&A) -->
+    <section id="faq" class="section">
+      <div class="section-header">
+        <span class="section-tag">Q &amp; A</span>
+        <h2>こまったときのヒント</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Q. 戦車が壁にぶつかって動かなくなっちゃった！</summary>
+          <div class="faq-body">
+            <strong>「💥 壁にぶつかったとき」</strong>ブロックを置いて、その中に<strong>「⬇️ 後ろへ下がる」→「↪️ 右へ 90 度回転する」</strong>を入れてみてね！<br>
+            さらに「ずっと繰り返す」の中で<strong>「🧱 正面に壁があるか？」</strong>をチェックすると、ぶつかる前にスマートによけられるよ。
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Q. 敵が見えているのに、弾が当たらないよ…</summary>
+          <div class="faq-body">
+            <ruby>視界<rt>しかい</rt></ruby>のハシっこに<ruby>敵<rt>てき</rt></ruby>が入ったときにうつと、<ruby>弾<rt>たま</rt></ruby>がまっすぐとんで外れやすいよ。<br>
+            <strong>「🧭 敵のいる方向（角度）」</strong>が <strong>-15〜+15</strong> のあいだ（ど真ん中）にあるときだけ撃つようにすると、命中率がぐんと上がるよ！
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Q. 友だちが作ったAI戦車と戦わせるにはどうするの？</summary>
+          <div class="faq-body">
+            自分のAIを<strong>「📥 ファイル保存」</strong>ボタンでファイル（`.json`）にして保存しよう。<br>
+            友だちのファイルをもらったら、赤戦車（プレイヤー2）の<strong>「📂 ファイル読込」</strong>ボタンから読み込むだけで、すぐに対戦できるよ！
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Q. 画面がせまくてブロックがくみづらいときは？</summary>
+          <div class="faq-body">
+            ゲーム画面の右上にある<strong>「📐 2分割 / タブ切替」</strong>ボタンをおすと、1人分のブロック画面を大きくひろげられるよ！タブレットでも使いやすくなるよ。
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- フッターCTA -->
+  <footer class="cta-banner">
+    <h2>さあ、きみだけの<ruby>最強<rt>さいきょう</rt></ruby>AI<ruby>戦車<rt>せんしゃ</rt></ruby>をつくろう！</h2>
+    <p>しっぱいしてもぜんぜんOK！なんどもためして、友だちやサンプルAIに<ruby>勝<rt>か</rt></ruby>てる<ruby>作戦<rt>さくせん</rt></ruby>を見つけよう。</p>
+    <a href="./index.html" class="btn-hero-play">🎮 バトルアリーナへいく！</a>
+    <p class="cta-footer-note">ブロックでバトル！AI戦車プログラミング対戦（小学生向けプログラミング学習教材）</p>
+  </footer>
+
+  <!-- インタラクティブ実験室・タブ切り替え用スクリプト -->
+  <script>
+    (function () {
+      // -----------------------------------------------------------------------
+      // 1. ブロックずかん タブ切り替え
+      // -----------------------------------------------------------------------
+      const tabs = document.querySelectorAll('.cat-tab');
+      const panels = document.querySelectorAll('.catalog-panel');
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.dataset.cat;
+          tabs.forEach((t) => t.classList.remove('active'));
+          panels.forEach((p) => p.classList.remove('active'));
+          tab.classList.add('active');
+          const target = document.getElementById(`panel-${cat}`);
+          if (target) target.classList.add('active');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. 視界センサー実験室 (Canvas)
+      // -----------------------------------------------------------------------
+      const sightCanvas = document.getElementById('sight-canvas');
+      const sctx = sightCanvas.getContext('2d');
+      const angleSlider = document.getElementById('tank-angle-slider');
+      const angleValEl = document.getElementById('angle-val');
+      const sightStatusEl = document.getElementById('sight-status');
+      const enemyPosBtns = document.querySelectorAll('[data-enemy-pos]');
+
+      const bluePos = { x: 85, y: 135 };
+      const wallRect = { x: 215, y: 92, w: 38, h: 90 };
+      const enemyPresets = {
+        open: { x: 355, y: 78 },
+        behind: { x: 355, y: 135 },
+        top: { x: 230, y: 46 }
+      };
+      let currentEnemyKey = 'open';
+
+      function lineIntersectsRect(x1, y1, x2, y2, r) {
+        let t0 = 0, t1 = 1;
+        const dx = x2 - x1, dy = y2 - y1;
+        const checks = [[-dx, x1 - r.x], [dx, r.x + r.w - x1], [-dy, y1 - r.y], [dy, r.y + r.h - y1]];
+        for (const [p, q] of checks) {
+          if (p === 0) { if (q < 0) return false; }
+          else {
+            const t = q / p;
+            if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+            else { if (t < t0) return false; if (t < t1) t1 = t; }
+          }
+        }
+        return t0 <= t1;
+      }
+
+      function drawMiniTank(ctx, x, y, angleDeg, mainColor, darkColor, lightColor) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate((angleDeg * Math.PI) / 180);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-16, -16, 32, 6, 3);
+        ctx.roundRect(-16, 10, 32, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = mainColor;
+        ctx.strokeStyle = darkColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-13, -11, 26, 22, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = darkColor;
+        ctx.beginPath();
+        ctx.roundRect(4, -3, 19, 6, 2);
+        ctx.fill();
+        ctx.fillStyle = lightColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawSightDemo() {
+        const deg = Number(angleSlider.value);
+        angleValEl.textContent = deg > 0 ? `+${deg}` : String(deg);
+        const enemy = enemyPresets[currentEnemyKey];
+
+        // 判定ロジック（実ゲームと同じ前方65度＆壁遮蔽）
+        const targetDeg = (Math.atan2(enemy.y - bluePos.y, enemy.x - bluePos.x) * 180) / Math.PI;
+        let diff = ((targetDeg - deg + 180) % 360 + 360) % 360 - 180;
+        const inFov = Math.abs(diff) <= 32.5;
+        const blocked = lineIntersectsRect(bluePos.x, bluePos.y, enemy.x, enemy.y, wallRect);
+        const spotted = inFov && !blocked;
+
+        if (spotted) {
+          sightStatusEl.textContent = '👀 敵をはっけん！（撃てるチャンス！）';
+          sightStatusEl.classList.add('spotted');
+        } else if (inFov && blocked) {
+          sightStatusEl.textContent = '🧱 壁にかくれていて見えないよ！';
+          sightStatusEl.classList.remove('spotted');
+        } else {
+          sightStatusEl.textContent = '🔍 視界のそとだから見えていないよ';
+          sightStatusEl.classList.remove('spotted');
+        }
+
+        // 描画
+        sctx.clearRect(0, 0, sightCanvas.width, sightCanvas.height);
+        sctx.fillStyle = '#0f172a';
+        sctx.fillRect(0, 0, sightCanvas.width, sightCanvas.height);
+
+        // グリッド
+        sctx.strokeStyle = 'rgba(148,163,184,0.12)';
+        sctx.lineWidth = 1;
+        for (let x = 0; x <= sightCanvas.width; x += 35) {
+          sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, sightCanvas.height); sctx.stroke();
+        }
+        for (let y = 0; y <= sightCanvas.height; y += 35) {
+          sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(sightCanvas.width, y); sctx.stroke();
+        }
+
+        // 視界コーン
+        sctx.save();
+        sctx.translate(bluePos.x, bluePos.y);
+        sctx.rotate((deg * Math.PI) / 180);
+        const halfFov = (32.5 * Math.PI) / 180;
+        sctx.beginPath();
+        sctx.moveTo(0, 0);
+        sctx.arc(0, 0, 320, -halfFov, halfFov);
+        sctx.closePath();
+        sctx.fillStyle = spotted ? 'rgba(250,204,21,0.24)' : 'rgba(59,130,246,0.15)';
+        sctx.strokeStyle = spotted ? 'rgba(250,204,21,0.85)' : 'rgba(96,165,250,0.45)';
+        sctx.lineWidth = 2;
+        sctx.fill();
+        sctx.stroke();
+        sctx.restore();
+
+        // レイ線（視線）
+        sctx.save();
+        sctx.setLineDash([5, 5]);
+        sctx.beginPath();
+        sctx.moveTo(bluePos.x, bluePos.y);
+        sctx.lineTo(enemy.x, enemy.y);
+        sctx.strokeStyle = spotted ? '#facc15' : (blocked && inFov ? '#f87171' : 'rgba(148,163,184,0.3)');
+        sctx.lineWidth = 2;
+        sctx.stroke();
+        sctx.restore();
+
+        // 壁ブロック
+        sctx.fillStyle = '#64748b';
+        sctx.strokeStyle = '#94a3b8';
+        sctx.lineWidth = 2;
+        sctx.beginPath();
+        sctx.roundRect(wallRect.x, wallRect.y, wallRect.w, wallRect.h, 6);
+        sctx.fill();
+        sctx.stroke();
+        sctx.fillStyle = '#e2e8f0';
+        sctx.font = 'bold 12px sans-serif';
+        sctx.textAlign = 'center';
+        sctx.fillText('壁', wallRect.x + wallRect.w / 2, wallRect.y + wallRect.h / 2 + 4);
+
+        // 戦車
+        drawMiniTank(sctx, bluePos.x, bluePos.y, deg, '#2563eb', '#1e3a8a', '#60a5fa');
+        drawMiniTank(sctx, enemy.x, enemy.y, 180, '#dc2626', '#7f1d1d', '#f87171');
+      }
+
+      angleSlider.addEventListener('input', drawSightDemo);
+      enemyPosBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          enemyPosBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentEnemyKey = btn.dataset.enemyPos;
+          drawSightDemo();
+        });
+      });
+      drawSightDemo();
+
+      // -----------------------------------------------------------------------
+      // 3. 角度と距離センサー体験 (Canvas)
+      // -----------------------------------------------------------------------
+      const angleCanvas = document.getElementById('angle-canvas');
+      const actx = angleCanvas.getContext('2d');
+      const meterAngleEl = document.getElementById('meter-angle');
+      const meterDistEl = document.getElementById('meter-dist');
+      const angleHintEl = document.getElementById('angle-hint');
+
+      const centerTank = { x: 210, y: 125 };
+      let targetEnemy = { x: 325, y: 195 };
+
+      function drawAngleDemo() {
+        const dx = targetEnemy.x - centerTank.x;
+        const dy = targetEnemy.y - centerTank.y;
+        const dist = Math.round(Math.hypot(dx, dy));
+        // 青戦車は右向き（0度）
+        const deg = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+
+        meterAngleEl.textContent = deg > 0 ? `+${deg}°` : `${deg}°`;
+        meterDistEl.textContent = String(dist);
+
+        if (Math.abs(deg) <= 12) {
+          angleHintEl.textContent = '🎯 ど真ん中（0°にちかい）！今すぐ「🔥 弾を発射する」チャンス！';
+        } else if (deg > 0) {
+          angleHintEl.textContent = `👉 プラス（+${deg}°）だから右がわにいるよ！「↪️ 右へ回転する」を使おう！`;
+        } else {
+          angleHintEl.textContent = `👈 マイナス（${deg}°）だから左がわにいるよ！「↩️ 左へ回転する」を使おう！`;
+        }
+
+        actx.clearRect(0, 0, angleCanvas.width, angleCanvas.height);
+        actx.fillStyle = '#0f172a';
+        actx.fillRect(0, 0, angleCanvas.width, angleCanvas.height);
+
+        // ガイド円と正面線
+        actx.strokeStyle = 'rgba(148,163,184,0.22)';
+        actx.lineWidth = 1.5;
+        actx.beginPath();
+        actx.arc(centerTank.x, centerTank.y, 85, 0, Math.PI * 2);
+        actx.stroke();
+
+        // 正面（0度）ライン
+        actx.save();
+        actx.setLineDash([4, 4]);
+        actx.strokeStyle = '#60a5fa';
+        actx.beginPath();
+        actx.moveTo(centerTank.x, centerTank.y);
+        actx.lineTo(angleCanvas.width - 14, centerTank.y);
+        actx.stroke();
+        actx.restore();
+
+        // 敵へのライン
+        actx.strokeStyle = '#4ade80';
+        actx.lineWidth = 2.5;
+        actx.beginPath();
+        actx.moveTo(centerTank.x, centerTank.y);
+        actx.lineTo(targetEnemy.x, targetEnemy.y);
+        actx.stroke();
+
+        // ラベル
+        actx.fillStyle = '#93c5fd';
+        actx.font = 'bold 12px sans-serif';
+        actx.textAlign = 'right';
+        actx.fillText('正面 0°', angleCanvas.width - 14, centerTank.y - 8);
+        actx.textAlign = 'center';
+        actx.fillStyle = '#cbd5e1';
+        actx.fillText('左がわ（－マイナス）', centerTank.x, 22);
+        actx.fillText('右がわ（＋プラス）', centerTank.x, angleCanvas.height - 10);
+
+        drawMiniTank(actx, centerTank.x, centerTank.y, 0, '#2563eb', '#1e3a8a', '#60a5fa');
+        drawMiniTank(actx, targetEnemy.x, targetEnemy.y, 180, '#dc2626', '#7f1d1d', '#f87171');
+      }
+
+      angleCanvas.addEventListener('click', (e) => {
+        const rect = angleCanvas.getBoundingClientRect();
+        const scaleX = angleCanvas.width / rect.width;
+        const scaleY = angleCanvas.height / rect.height;
+        targetEnemy.x = Math.max(24, Math.min(angleCanvas.width - 24, (e.clientX - rect.left) * scaleX));
+        targetEnemy.y = Math.max(24, Math.min(angleCanvas.height - 24, (e.clientY - rect.top) * scaleY));
+        drawAngleDemo();
+      });
+      drawAngleDemo();
+    })();
+  </script>
+</body>
+</html>
