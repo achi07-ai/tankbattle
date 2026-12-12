@@ -35,7 +35,7 @@
         <!-- スコア＆ステータスバー -->
         <div class="status-bar">
           <div class="player-status p1-status">
-            <div class="tank-badge blue-badge">🟦 プレイヤー1（青戦車）</div>
+            <div class="tank-badge blue-badge" id="p1-name-badge">🟦 プレイヤー1（青戦車）</div>
             <div class="stat-row">
               <span id="p1-wins" class="win-counter">🏆 0勝</span>
               <span id="p1-cooldown" class="ammo-status ready">🟢 発射OK</span>
@@ -46,7 +46,7 @@
           <div class="vs-badge">VS</div>
 
           <div class="player-status p2-status">
-            <div class="tank-badge red-badge">🟥 プレイヤー2（赤戦車）</div>
+            <div class="tank-badge red-badge" id="p2-name-badge">🟥 プレイヤー2（赤戦車）</div>
             <div class="stat-row">
               <span id="p2-wins" class="win-counter">🏆 0勝</span>
               <span id="p2-cooldown" class="ammo-status ready">🟢 発射OK</span>
@@ -121,7 +121,7 @@
         </div>
 
         <div class="editor-actions">
-          <button id="btn-export-both" class="btn btn-sm btn-export-all" title="プレイヤー1と2の両方のプログラムを1つのファイルに保存します">📦 両方まとめてファイル保存</button>
+          <button id="btn-export-both" class="btn btn-sm btn-export-all" title="プレイヤー1と2の両方のプログラムに名前を付けて1つのファイルに保存します">📦 両方まとめて保存</button>
           <button id="btn-import-both" class="btn btn-sm btn-import-all" title="保存したファイルを読み込みます">📂 ファイル読込</button>
           <input type="file" id="file-input-both" accept=".json,.xml,.tank" style="display: none">
           <span id="save-indicator" class="save-badge">💾 自動保存オン</span>
@@ -133,7 +133,10 @@
         <!-- プレイヤー1 ワークスペース -->
         <div class="workspace-panel p1-panel active" id="panel-p1">
           <div class="panel-header p1-header">
-            <div class="panel-title">🟦 プレイヤー1（青戦車）のプログラム</div>
+            <div class="panel-title-wrap">
+              <div class="panel-title">🟦 プレイヤー1（青戦車）</div>
+              <span id="p1-file-badge" class="file-name-chip blue-chip" title="タンクの上に表示される名前">🏷️ P1 青</span>
+            </div>
             <div class="panel-tools">
               <select id="preset-p1" class="preset-select" title="サンプルAIを読み込む">
                 <option value="">💡 サンプルAIを選ぶ...</option>
@@ -142,7 +145,7 @@
                 <option value="hunter">🚀 追跡ハンター型（距離＆角度活用）</option>
                 <option value="clear">🗑️ ブロックを空にする</option>
               </select>
-              <button id="btn-save-p1" class="btn btn-sm btn-save" title="プレイヤー1のプログラムをファイルに保存します">📥 ファイル保存</button>
+              <button id="btn-save-p1" class="btn btn-sm btn-save" title="プレイヤー1のプログラムに名前を付けて保存します">📥 名前を付けて保存</button>
               <button id="btn-load-p1" class="btn btn-sm btn-load" title="ファイルからプレイヤー1に読み込みます">📂 ファイル読込</button>
               <input type="file" id="file-input-p1" accept=".json,.xml,.tank" style="display: none">
             </div>
@@ -153,7 +156,10 @@
         <!-- プレイヤー2 ワークスペース -->
         <div class="workspace-panel p2-panel active" id="panel-p2">
           <div class="panel-header p2-header">
-            <div class="panel-title">🟥 プレイヤー2（赤戦車）のプログラム</div>
+            <div class="panel-title-wrap">
+              <div class="panel-title">🟥 プレイヤー2（赤戦車）</div>
+              <span id="p2-file-badge" class="file-name-chip red-chip" title="タンクの上に表示される名前">🏷️ P2 赤</span>
+            </div>
             <div class="panel-tools">
               <select id="preset-p2" class="preset-select" title="サンプルAIを読み込む">
                 <option value="">💡 サンプルAIを選ぶ...</option>
@@ -162,7 +168,7 @@
                 <option value="hunter">🚀 追跡ハンター型（距離＆角度活用）</option>
                 <option value="clear">🗑️ ブロックを空にする</option>
               </select>
-              <button id="btn-save-p2" class="btn btn-sm btn-save" title="プレイヤー2のプログラムをファイルに保存します">📥 ファイル保存</button>
+              <button id="btn-save-p2" class="btn btn-sm btn-save" title="プレイヤー2のプログラムに名前を付けて保存します">📥 名前を付けて保存</button>
               <button id="btn-load-p2" class="btn btn-sm btn-load" title="ファイルからプレイヤー2に読み込みます">📂 ファイル読込</button>
               <input type="file" id="file-input-p2" accept=".json,.xml,.tank" style="display: none">
             </div>
@@ -205,6 +211,37 @@
         <button id="btn-ok-help" class="btn btn-primary">わかった！やってみる</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- 名前を付けて保存モーダル（ネイティブ dialog 要素） -->
+  <dialog id="save-dialog" class="save-dialog">
+    <form id="save-form" class="dialog-content">
+      <div class="dialog-header">
+        <h2 id="save-dialog-title">📥 名前を付けてファイルを保存</h2>
+        <button type="button" id="btn-close-save" class="btn-icon" aria-label="閉じる">✖</button>
+      </div>
+      <div class="save-dialog-body">
+        <label for="save-filename-input" class="save-label">
+          ファイルの名前（対戦中はタンクの上にも表示されます！）
+        </label>
+        <input
+          type="text"
+          id="save-filename-input"
+          class="save-input"
+          maxlength="32"
+          placeholder="例：さいきょうスナイパー"
+          autocomplete="off"
+          required
+        >
+        <div class="save-preview">
+          📄 保存されるファイル名：<strong id="save-filename-preview">tank-ai-player1.json</strong>
+        </div>
+      </div>
+      <div class="dialog-footer save-dialog-footer">
+        <button type="button" id="btn-cancel-save" class="btn btn-secondary">キャンセル</button>
+        <button type="submit" id="btn-confirm-save" class="btn btn-primary">💾 この名前で保存する</button>
+      </div>
+    </form>
   </dialog>
 
   <!-- Blockly ツールボックス定義 (XML) -->

@@ -234,6 +234,15 @@
   let particles = [];
   let scores = { p1: 0, p2: 0 };
 
+  const DEFAULT_TANK_NAMES = { 1: 'P1 青', 2: 'P2 赤' };
+  const PRESET_NAMES = {
+    scout: 'パトロール＆狙撃型',
+    turret: '回転サーチ砲台型',
+    hunter: '追跡ハンター型'
+  };
+  let tankNames = { 1: DEFAULT_TANK_NAMES[1], 2: DEFAULT_TANK_NAMES[2] };
+  let pendingSaveMode = null; // 1 | 2 | 'both'
+
   let lastFrameTime = performance.now();
 
   // ---------------------------------------------------------------------------
@@ -776,16 +785,37 @@
 
       ctx.restore();
 
-      // 3. 頭上ラベル（P1 / P2）
+      // 3. 頭上ラベル（保存・読込したファイル名を表示）
       ctx.save();
-      ctx.font = 'bold 11px sans-serif';
+      const rawLabel = (tankNames[this.id] || this.displayName || DEFAULT_TANK_NAMES[this.id]).trim();
+      const label = rawLabel.length > 18 ? `${rawLabel.slice(0, 17)}…` : rawLabel;
+      ctx.font = 'bold 12px "Hiragino Maru Gothic ProN", "BIZ UDPGothic", sans-serif';
+      const textWidth = ctx.measureText(label).width;
+      const padX = 7;
+      const pillW = textWidth + padX * 2;
+      const pillH = 20;
+
+      // 画面端からはみ出さないように座標を調整
+      let lx = Math.max(WALL_THICKNESS + pillW / 2 + 2, Math.min(CANVAS_W - WALL_THICKNESS - pillW / 2 - 2, this.x));
+      let ly = this.y - 31;
+      if (ly - pillH / 2 < WALL_THICKNESS + 2) {
+        ly = this.y + 31;
+      }
+
+      // 背景ピル
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.strokeStyle = this.id === 1 ? '#60a5fa' : '#f87171';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(lx - pillW / 2, ly - pillH / 2, pillW, pillH, 99);
+      ctx.fill();
+      ctx.stroke();
+
+      // テキスト
       ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 3;
-      const label = this.id === 1 ? 'P1 青' : 'P2 赤';
-      ctx.strokeText(label, this.x, this.y - 24);
-      ctx.fillText(label, this.x, this.y - 24);
+      ctx.fillText(label, lx, ly + 0.5);
       ctx.restore();
     }
   }
@@ -819,6 +849,15 @@
   // ---------------------------------------------------------------------------
   // ゲーム初期化・リセット・勝敗判定
   // ---------------------------------------------------------------------------
+  function getPlayerFullLabel(playerNum) {
+    const custom = tankNames[playerNum];
+    const colorText = playerNum === 1 ? '青戦車' : '赤戦車';
+    if (custom && custom !== DEFAULT_TANK_NAMES[playerNum]) {
+      return `${custom}（${colorText}）`;
+    }
+    return `プレイヤー${playerNum}（${colorText}）`;
+  }
+
   function initBattleField(regenerateMap = false) {
     if (regenerateMap || obstacles.length === 0) {
       obstacles = buildObstacles(currentMapType);
@@ -826,7 +865,7 @@
 
     const p1 = new Tank(
       1,
-      'プレイヤー1（青戦車）',
+      getPlayerFullLabel(1),
       85,
       CANVAS_H / 2,
       0,
@@ -837,7 +876,7 @@
 
     const p2 = new Tank(
       2,
-      'プレイヤー2（赤戦車）',
+      getPlayerFullLabel(2),
       CANVAS_W - 85,
       CANVAS_H / 2,
       180,
@@ -1117,6 +1156,59 @@
   // ---------------------------------------------------------------------------
   const STORAGE_KEY_P1 = 'tank_battle_blockly_p1_v1';
   const STORAGE_KEY_P2 = 'tank_battle_blockly_p2_v1';
+  const STORAGE_KEY_NAME_P1 = 'tank_battle_blockly_name_p1_v1';
+  const STORAGE_KEY_NAME_P2 = 'tank_battle_blockly_name_p2_v1';
+
+  // ファイル名として安全に使える文字列に整える（拡張子や禁止文字を除去）
+  function sanitizeFilename(rawName, fallback) {
+    const cleaned = String(rawName || '')
+      .trim()
+      .replace(/\.(json|xml|tank)$/i, '')
+      .replace(/[\\/:*?"<>|]/g, '_')
+      .trim();
+    return cleaned || fallback;
+  }
+
+  // 読み込んだファイル名から拡張子を除いた表示名を取り出す
+  function extractFileBaseName(filename, fallback) {
+    const base = String(filename || '')
+      .trim()
+      .replace(/\.(json|xml|tank)$/i, '')
+      .trim();
+    return base || fallback;
+  }
+
+  // タンク名（ファイル名）を更新し、ステータスバー・パネル・キャンバスに即時反映
+  function setTankName(playerNum, newName) {
+    const clean = String(newName || '').trim() || DEFAULT_TANK_NAMES[playerNum];
+    tankNames[playerNum] = clean;
+
+    try {
+      const key = playerNum === 1 ? STORAGE_KEY_NAME_P1 : STORAGE_KEY_NAME_P2;
+      localStorage.setItem(key, clean);
+    } catch (e) {
+      // ignore storage errors
+    }
+
+    if (tanks[playerNum - 1]) {
+      tanks[playerNum - 1].name = getPlayerFullLabel(playerNum);
+    }
+
+    updateTankNameUI();
+    drawScene();
+  }
+
+  function updateTankNameUI() {
+    const p1Badge = document.getElementById('p1-name-badge');
+    const p2Badge = document.getElementById('p2-name-badge');
+    const p1Chip = document.getElementById('p1-file-badge');
+    const p2Chip = document.getElementById('p2-file-badge');
+
+    if (p1Badge) p1Badge.textContent = `🟦 ${getPlayerFullLabel(1)}`;
+    if (p2Badge) p2Badge.textContent = `🟥 ${getPlayerFullLabel(2)}`;
+    if (p1Chip) p1Chip.textContent = `🏷️ ${tankNames[1]}`;
+    if (p2Chip) p2Chip.textContent = `🏷️ ${tankNames[2]}`;
+  }
 
   function loadXmlToWorkspace(workspace, xmlText) {
     workspace.clear();
@@ -1165,44 +1257,96 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // 各プレイヤーのプログラムをファイルに保存（エクスポート）
-  function exportPlayerToFile(playerNum) {
+  // 名前を付けて保存ダイアログを開く
+  function openSaveDialog(mode) {
+    pendingSaveMode = mode;
+    const dialog = document.getElementById('save-dialog');
+    const titleEl = document.getElementById('save-dialog-title');
+    const inputEl = document.getElementById('save-filename-input');
+    const previewEl = document.getElementById('save-filename-preview');
+
+    let defaultBase = 'tank-ai-battle-set';
+    if (mode === 1) {
+      titleEl.textContent = '🟦 プレイヤー1（青戦車）を名前を付けて保存';
+      defaultBase = tankNames[1] !== DEFAULT_TANK_NAMES[1] ? tankNames[1] : 'tank-ai-player1';
+    } else if (mode === 2) {
+      titleEl.textContent = '🟥 プレイヤー2（赤戦車）を名前を付けて保存';
+      defaultBase = tankNames[2] !== DEFAULT_TANK_NAMES[2] ? tankNames[2] : 'tank-ai-player2';
+    } else {
+      titleEl.textContent = '📦 両プレイヤーをまとめて名前を付けて保存';
+    }
+
+    if (dialog && typeof dialog.showModal === 'function') {
+      inputEl.value = defaultBase;
+      previewEl.textContent = `${sanitizeFilename(defaultBase, defaultBase)}.json`;
+      dialog.showModal();
+      inputEl.focus();
+      inputEl.select();
+    } else {
+      // 古いブラウザ用フォールバック
+      const entered = window.prompt('保存するファイルの名前を入力してください：', defaultBase);
+      if (entered === null) return;
+      executeSaveWithName(mode, entered);
+    }
+  }
+
+  function executeSaveWithName(mode, rawName) {
+    if (mode === 1 || mode === 2) {
+      const fallback = `tank-ai-player${mode}`;
+      const baseName = sanitizeFilename(rawName, fallback);
+      exportPlayerToFile(mode, baseName);
+    } else {
+      const baseName = sanitizeFilename(rawName, 'tank-ai-battle-set');
+      exportBothPlayersToFile(baseName);
+    }
+  }
+
+  // 各プレイヤーのプログラムを名前を付けてファイルに保存（エクスポート）
+  function exportPlayerToFile(playerNum, customBaseName) {
     const ws = playerNum === 1 ? workspaceP1 : workspaceP2;
     const xmlText = getWorkspaceXmlText(ws);
+    const baseName = sanitizeFilename(customBaseName, `tank-ai-player${playerNum}`);
     const payload = {
       app: 'tank-battle-blockly',
       version: 1,
       type: 'single',
       player: playerNum,
+      name: baseName,
       savedAt: new Date().toISOString(),
       xml: xmlText
     };
-    const filename = `tank-ai-player${playerNum}.json`;
+    const filename = `${baseName}.json`;
     triggerFileDownload(filename, JSON.stringify(payload, null, 2));
     saveWorkspaceToStorage(playerNum);
-    flashSaveBadge(`📥 プレイヤー${playerNum}のファイルを保存しました！`);
+    setTankName(playerNum, baseName);
+    flashSaveBadge(`📥 「${filename}」を保存しました！`);
   }
 
-  // 両プレイヤーのプログラムを1つのファイルにまとめて保存
-  function exportBothPlayersToFile() {
+  // 両プレイヤーのプログラムを名前を付けて1つのファイルにまとめて保存
+  function exportBothPlayersToFile(customBaseName) {
+    const baseName = sanitizeFilename(customBaseName, 'tank-ai-battle-set');
     const payload = {
       app: 'tank-battle-blockly',
       version: 1,
       type: 'both',
+      name: baseName,
       savedAt: new Date().toISOString(),
+      p1Name: tankNames[1],
+      p2Name: tankNames[2],
       p1Xml: getWorkspaceXmlText(workspaceP1),
       p2Xml: getWorkspaceXmlText(workspaceP2)
     };
-    const filename = 'tank-ai-battle-set.json';
+    const filename = `${baseName}.json`;
     triggerFileDownload(filename, JSON.stringify(payload, null, 2));
     saveWorkspaceToStorage(1);
     saveWorkspaceToStorage(2);
-    flashSaveBadge('📦 両プレイヤーのファイルを保存しました！');
+    flashSaveBadge(`📦 「${filename}」を保存しました！`);
   }
 
   // ファイルからプログラムを読み込んでワークスペースに反映（JSON形式・生XML形式の両対応）
   function importFromFile(file, targetPlayer) {
     if (!file) return;
+    const fileBaseName = extractFileBaseName(file.name, 'カスタムAI');
     const reader = new FileReader();
     reader.onload = (e) => {
       const content = String(e.target.result || '').trim();
@@ -1218,7 +1362,9 @@
               loadXmlToWorkspace(workspaceP2, data.p2Xml);
               saveWorkspaceToStorage(1);
               saveWorkspaceToStorage(2);
-              flashSaveBadge('📂 両プレイヤーのプログラムを読み込みました！');
+              setTankName(1, data.p1Name || `${fileBaseName} (P1)`);
+              setTankName(2, data.p2Name || `${fileBaseName} (P2)`);
+              flashSaveBadge(`📂 「${fileBaseName}」を読み込みました！`);
               return;
             } else if (data.xml) {
               // 単体用ファイルが「両方読込」から選ばれた場合はプレイヤー1または記録されたプレイヤーに読み込む
@@ -1226,7 +1372,8 @@
               const ws = pNum === 2 ? workspaceP2 : workspaceP1;
               loadXmlToWorkspace(ws, data.xml);
               saveWorkspaceToStorage(pNum);
-              flashSaveBadge(`📂 プレイヤー${pNum}にファイルを読み込みました！`);
+              setTankName(pNum, fileBaseName);
+              flashSaveBadge(`📂 プレイヤー${pNum}に「${fileBaseName}」を読み込みました！`);
               return;
             }
           } else {
@@ -1235,7 +1382,8 @@
             if (xmlToLoad) {
               loadXmlToWorkspace(ws, xmlToLoad);
               saveWorkspaceToStorage(targetPlayer);
-              flashSaveBadge(`📂 プレイヤー${targetPlayer}にファイルを読み込みました！`);
+              setTankName(targetPlayer, fileBaseName);
+              flashSaveBadge(`📂 プレイヤー${targetPlayer}に「${fileBaseName}」を読み込みました！`);
               return;
             }
           }
@@ -1247,7 +1395,8 @@
           const ws = pNum === 2 ? workspaceP2 : workspaceP1;
           loadXmlToWorkspace(ws, content);
           saveWorkspaceToStorage(pNum);
-          flashSaveBadge(`📂 プレイヤー${pNum}にXMLファイルを読み込みました！`);
+          setTankName(pNum, fileBaseName);
+          flashSaveBadge(`📂 プレイヤー${pNum}に「${fileBaseName}」を読み込みました！`);
           return;
         }
 
@@ -1286,15 +1435,23 @@
     workspaceP1 = Blockly.inject('blockly-p1', commonOptions);
     workspaceP2 = Blockly.inject('blockly-p2', commonOptions);
 
-    // 初期プログラムの復元（ローカルストレージになければデフォルトサンプルをロード）
+    // 初期プログラムおよび名前の復元（ローカルストレージになければデフォルトサンプルをロード）
     let savedP1 = null;
     let savedP2 = null;
+    let savedNameP1 = null;
+    let savedNameP2 = null;
     try {
       savedP1 = localStorage.getItem(STORAGE_KEY_P1);
       savedP2 = localStorage.getItem(STORAGE_KEY_P2);
+      savedNameP1 = localStorage.getItem(STORAGE_KEY_NAME_P1);
+      savedNameP2 = localStorage.getItem(STORAGE_KEY_NAME_P2);
     } catch (e) {
       // ignore storage errors
     }
+
+    tankNames[1] = savedNameP1 || DEFAULT_TANK_NAMES[1];
+    tankNames[2] = savedNameP2 || DEFAULT_TANK_NAMES[2];
+    updateTankNameUI();
 
     loadXmlToWorkspace(workspaceP1, savedP1 || PRESET_XML.scout);
     loadXmlToWorkspace(workspaceP2, savedP2 || PRESET_XML.turret);
@@ -1395,8 +1552,10 @@
       if (!val) return;
       if (val === 'clear') {
         workspaceP1.clear();
+        setTankName(1, DEFAULT_TANK_NAMES[1]);
       } else if (PRESET_XML[val]) {
         loadXmlToWorkspace(workspaceP1, PRESET_XML[val]);
+        setTankName(1, PRESET_NAMES[val] || DEFAULT_TANK_NAMES[1]);
       }
       saveWorkspaceToStorage(1);
     });
@@ -1406,16 +1565,47 @@
       if (!val) return;
       if (val === 'clear') {
         workspaceP2.clear();
+        setTankName(2, DEFAULT_TANK_NAMES[2]);
       } else if (PRESET_XML[val]) {
         loadXmlToWorkspace(workspaceP2, PRESET_XML[val]);
+        setTankName(2, PRESET_NAMES[val] || DEFAULT_TANK_NAMES[2]);
       }
       saveWorkspaceToStorage(2);
     });
 
-    // ファイル保存（エクスポート）＆ファイル読込（インポート）ボタン
-    document.getElementById('btn-save-p1').addEventListener('click', () => exportPlayerToFile(1));
-    document.getElementById('btn-save-p2').addEventListener('click', () => exportPlayerToFile(2));
-    document.getElementById('btn-export-both').addEventListener('click', () => exportBothPlayersToFile());
+    // ファイル保存（名前を付けてエクスポート）＆ファイル読込（インポート）ボタン
+    document.getElementById('btn-save-p1').addEventListener('click', () => openSaveDialog(1));
+    document.getElementById('btn-save-p2').addEventListener('click', () => openSaveDialog(2));
+    document.getElementById('btn-export-both').addEventListener('click', () => openSaveDialog('both'));
+
+    // 名前を付けて保存ダイアログのイベント
+    const saveDialog = document.getElementById('save-dialog');
+    const saveForm = document.getElementById('save-form');
+    const saveInput = document.getElementById('save-filename-input');
+    const savePreview = document.getElementById('save-filename-preview');
+
+    saveInput.addEventListener('input', () => {
+      const fallback = pendingSaveMode === 1
+        ? 'tank-ai-player1'
+        : pendingSaveMode === 2
+          ? 'tank-ai-player2'
+          : 'tank-ai-battle-set';
+      savePreview.textContent = `${sanitizeFilename(saveInput.value, fallback)}.json`;
+    });
+
+    saveForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (pendingSaveMode !== null) {
+        executeSaveWithName(pendingSaveMode, saveInput.value);
+      }
+      saveDialog.close();
+    });
+
+    document.getElementById('btn-close-save').addEventListener('click', () => saveDialog.close());
+    document.getElementById('btn-cancel-save').addEventListener('click', () => saveDialog.close());
+    saveDialog.addEventListener('click', (e) => {
+      if (e.target === saveDialog) saveDialog.close();
+    });
 
     const fileInputP1 = document.getElementById('file-input-p1');
     const fileInputP2 = document.getElementById('file-input-p2');
